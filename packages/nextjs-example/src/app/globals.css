@@ -286,3 +286,10 @@ h3 { font-size: 15px; font-weight: 600; margin: 0; }
 .admin-applications{display:grid;gap:6px}
 .admin-application{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--bg-subtle);font-size:13px}
 .admin-application p{margin:4px 0 0;color:var(--text-muted);font-size:12px;overflow-wrap:anywhere}
+.proof-detail { border: 1px solid var(--border); border-radius: 6px; padding: 0 16px; margin-top: 12px; }
+.proof-detail summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; font-weight: 500; }
+.proof-detail[open] { padding-bottom: 16px; }
+.proof-detail[open] summary { border-bottom: 1px solid var(--border); }
+.proof-detail-meta { color: var(--text-muted); font-size: 13px; font-weight: 400; }
+.proof-detail .note { margin: 12px 0 0; }
+.proof-detail .facts { margin-top: 12px; }
