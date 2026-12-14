@@ -35,21 +35,56 @@ export type Comment = {
   issue_url: string;
   user: { login: string; type: string } | null;
   created_at: string;
+  body?: string | null;
 };
 
-// People who commented on an issue, oldest first, leaving out bots and maintainers.
-export function interestByIssue(comments: Comment[], maintainers: string[]): Map<number, string[]> {
+export type Application = { login: string; message: string; appliedAt: string };
+export type Interest = { applications: Application[]; commented: string[] };
+
+const APPLICATION_ID = "<!-- wave:application-id:";
+const TEXT_START = "<!-- wave:app-text-start -->";
+const TEXT_END = "<!-- wave:app-text-end -->";
+const MESSAGE_LIMIT = 280;
+
+// Drips posts each application as a comment from the applicant's own account,
+// marked with an application id and the applicant's message between markers.
+export function applicationMessage(body: string): string | null {
+  if (!body.includes(APPLICATION_ID)) return null;
+  const start = body.indexOf(TEXT_START);
+  const end = body.indexOf(TEXT_END, start);
+  if (start < 0 || end < 0) return "";
+  const text = body
+    .slice(start + TEXT_START.length, end)
+    .split("\n")
+    .map((line) => line.replace(/^\s*>\s?/, ""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > MESSAGE_LIMIT ? `${text.slice(0, MESSAGE_LIMIT - 1)}…` : text;
+}
+
+// Per issue: Drips applications (latest per person) and people who only commented,
+// oldest first, leaving out bots and maintainers.
+export function interestByIssue(comments: Comment[], maintainers: string[]): Map<number, Interest> {
   const skip = new Set(maintainers.map((login) => login.toLowerCase()));
-  const byIssue = new Map<number, string[]>();
+  const byIssue = new Map<number, Interest>();
   const sorted = [...comments].sort((a, b) => a.created_at.localeCompare(b.created_at));
   for (const comment of sorted) {
     const login = comment.user?.login;
     if (!login || comment.user?.type === "Bot" || login.endsWith("[bot]") || skip.has(login.toLowerCase())) continue;
     const number = Number(comment.issue_url.split("/").pop());
     if (!Number.isInteger(number)) continue;
-    const people = byIssue.get(number) ?? [];
-    if (!people.includes(login)) people.push(login);
-    byIssue.set(number, people);
+    const interest = byIssue.get(number) ?? { applications: [], commented: [] };
+    const message = applicationMessage(comment.body ?? "");
+    if (message !== null) {
+      const existing = interest.applications.findIndex((application) => application.login === login);
+      if (existing >= 0) interest.applications.splice(existing, 1);
+      interest.applications.push({ login, message, appliedAt: comment.created_at });
+      interest.commented = interest.commented.filter((name) => name !== login);
+    } else if (!interest.commented.includes(login) && !interest.applications.some((application) => application.login === login)) {
+      interest.commented.push(login);
+    }
+    byIssue.set(number, interest);
   }
   return byIssue;
 }

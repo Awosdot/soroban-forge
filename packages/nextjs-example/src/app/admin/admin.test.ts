@@ -12,7 +12,7 @@ import {
   isValidSession,
   verifyPassword,
 } from "./session.ts";
-import { interestByIssue, latestReviews, mergeBlocker, summarizeChecks, type MergeFacts } from "./logic.ts";
+import { applicationMessage, interestByIssue, latestReviews, mergeBlocker, summarizeChecks, type MergeFacts } from "./logic.ts";
 
 const SECRET = "a".repeat(40);
 const NOW = 1_800_000_000;
@@ -80,24 +80,43 @@ test("a reviewer's latest verdict wins, and comments do not undo an approval", (
   assert.deepEqual(verdicts, { ana: "APPROVED" });
 });
 
-test("people who asked are listed per issue, oldest first, without bots or maintainers", () => {
-  const comment = (issue: number, login: string, at: string, type = "User") => ({
+const APPLY = (text: string) =>
+  `@x has applied to work on this issue as part of the **Stellar Wave Program**'s 11th wave.\n\n<!-- wave:application-id:271b04ea-9f06 -->\n<!-- wave:app-text-start -->\n> ${text}\n<!-- wave:app-text-end -->\n\nYou can see the application on Drips.`;
+
+test("a Drips application comment yields the applicant's message", () => {
+  assert.equal(applicationMessage(APPLY("Hello maintainer,\n> I can fix this")), "Hello maintainer, I can fix this");
+  assert.equal(applicationMessage("I would like to work on this"), null);
+  assert.equal(applicationMessage("<!-- wave:application-id:1 --> no text markers"), "");
+  assert.equal(applicationMessage(APPLY("a".repeat(400)))?.length, 280);
+});
+
+test("applications and plain comments are listed per issue, without bots or maintainers", () => {
+  const comment = (issue: number, login: string, at: string, body: string, type = "User") => ({
     issue_url: `https://api.github.com/repos/o/r/issues/${issue}`,
     user: { login, type },
     created_at: at,
+    body,
   });
   const interest = interestByIssue(
     [
-      comment(7, "zoe", "2026-12-03T00:00:00Z"),
-      comment(7, "amy", "2026-12-01T00:00:00Z"),
-      comment(7, "zoe", "2026-12-04T00:00:00Z"),
-      comment(7, "Meet-hybrid", "2026-12-02T00:00:00Z"),
-      comment(7, "drips-wave", "2026-12-02T00:00:00Z", "Bot"),
-      comment(9, "dependabot[bot]", "2026-12-02T00:00:00Z"),
+      comment(7, "zoe", "2026-12-03T00:00:00Z", APPLY("Second try")),
+      comment(7, "amy", "2026-12-01T00:00:00Z", APPLY("Can I take this?")),
+      comment(7, "zoe", "2026-12-02T00:00:00Z", "any update?"),
+      comment(7, "zoe", "2026-12-01T12:00:00Z", APPLY("First try")),
+      comment(7, "max", "2026-12-02T00:00:00Z", "please assign me"),
+      comment(7, "Meet-hybrid", "2026-12-02T00:00:00Z", "Thanks all"),
+      comment(7, "drips-wave[bot]", "2026-12-04T00:00:00Z", "Congratulations, @amy!", "Bot"),
+      comment(9, "dependabot[bot]", "2026-12-02T00:00:00Z", "bump"),
     ],
     ["meet-hybrid"]
   );
-  assert.deepEqual(interest.get(7), ["amy", "zoe"]);
+  assert.deepEqual(interest.get(7), {
+    applications: [
+      { login: "amy", message: "Can I take this?", appliedAt: "2026-12-01T00:00:00Z" },
+      { login: "zoe", message: "Second try", appliedAt: "2026-12-03T00:00:00Z" },
+    ],
+    commented: ["max"],
+  });
   assert.equal(interest.has(9), false);
 });
 

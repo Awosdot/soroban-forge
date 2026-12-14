@@ -8,7 +8,7 @@ const REPO_URL = "https://github.com/Meet-hybrid/soroban-forge";
 const DRIPS_URL = "https://www.drips.network/wave/stellar";
 
 type Tab = "issues" | "pulls" | "runs";
-type IssueFilter = "asked" | "assigned" | "all";
+type IssueFilter = "applied" | "assigned" | "all";
 type Notice = { kind: "ok" | "error"; text: string } | null;
 
 async function call(path: string, method: string, body?: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
@@ -37,7 +37,7 @@ export default function Dashboard() {
   const [issues, setIssues] = useState<AdminIssue[] | null>(null);
   const [pulls, setPulls] = useState<AdminPull[] | null>(null);
   const [runs, setRuns] = useState<WaitingRun[] | null>(null);
-  const [filter, setFilter] = useState<IssueFilter>("asked");
+  const [filter, setFilter] = useState<IssueFilter>("applied");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -106,15 +106,15 @@ export default function Dashboard() {
     const needle = query.trim().toLowerCase();
     return (issues ?? [])
       .filter((issue) => {
-        if (filter === "asked") return issue.asked.length > 0 && issue.assignees.length === 0;
+        if (filter === "applied") return issue.applications.length > 0 && issue.assignees.length === 0;
         if (filter === "assigned") return issue.assignees.length > 0;
         return true;
       })
-      .filter((issue) => !needle || `${issue.number} ${issue.title} ${issue.asked.join(" ")} ${issue.assignees.join(" ")}`.toLowerCase().includes(needle));
+      .filter((issue) => !needle || `${issue.number} ${issue.title} ${issue.applications.map((application) => application.login).join(" ")} ${issue.commented.join(" ")} ${issue.assignees.join(" ")}`.toLowerCase().includes(needle));
   }, [issues, filter, query]);
 
   const counts = {
-    asked: (issues ?? []).filter((issue) => issue.asked.length > 0 && issue.assignees.length === 0).length,
+    applied: (issues ?? []).filter((issue) => issue.applications.length > 0 && issue.assignees.length === 0).length,
     assigned: (issues ?? []).filter((issue) => issue.assignees.length > 0).length,
     all: issues?.length ?? 0,
   };
@@ -143,12 +143,12 @@ export default function Dashboard() {
       {tab === "issues" && (
         <section>
           <p className="admin-note">
-            Contributors apply in the <a href={DRIPS_URL} target="_blank" rel="noreferrer">Drips app</a>, which has no public API, so the names below are people who
-            commented on the issue. Check they also applied on Drips before assigning, and assign before the pull request is merged, or the points may not count.
+            Applications from the <a href={DRIPS_URL} target="_blank" rel="noreferrer">Drips app</a> appear here with the applicant&apos;s message. Assigning is the same
+            as assigning on GitHub, which Drips counts. Assign before the pull request is merged, or the points may not count.
           </p>
           <div className="issue-controls admin-controls">
             <div className="issue-tabs">
-              {([["asked", "Asked, not assigned"], ["assigned", "Assigned"], ["all", "All open"]] as Array<[IssueFilter, string]>).map(([key, label]) => (
+              {([["applied", "Applied, not assigned"], ["assigned", "Assigned"], ["all", "All open"]] as Array<[IssueFilter, string]>).map(([key, label]) => (
                 <button key={key} className={`btn issue-tab ${filter === key ? "selected" : ""}`} onClick={() => setFilter(key)}>{label}<span>{counts[key]}</span></button>
               ))}
             </div>
@@ -237,8 +237,13 @@ function IssueRow({ issue, busy, onAssign, onUnassign }: {
 }) {
   const [other, setOther] = useState("");
   const [showAll, setShowAll] = useState(false);
-  const waiting = issue.asked.filter((login) => !issue.assignees.includes(login));
-  const shown = showAll ? waiting : waiting.slice(0, 8);
+  const applications = issue.applications.filter((application) => !issue.assignees.includes(application.login));
+  const shown = showAll ? applications : applications.slice(0, 6);
+  const assignButton = (login: string) => (
+    <button className="btn btn-sm" disabled={busy !== null} onClick={() => void onAssign(issue, login)}>
+      {busy === `assign-${issue.number}-${login}` ? "Assigning…" : "Assign"}
+    </button>
+  );
   return (
     <div className="issue-card admin-row">
       <div className="admin-row-main">
@@ -256,21 +261,28 @@ function IssueRow({ issue, busy, onAssign, onUnassign }: {
             </span>
           ))}
         </div>
-        <div className="admin-people">
-          <span className="admin-label">Asked</span>
-          {waiting.length === 0 && <span className="admin-meta">nobody else</span>}
-          {shown.map((login) => (
-            <span className="admin-person" key={login}>
-              <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer">{login}</a>
-              <button className="btn btn-sm" disabled={busy !== null} onClick={() => void onAssign(issue, login)}>
-                {busy === `assign-${issue.number}-${login}` ? "Assigning…" : "Assign"}
-              </button>
-            </span>
-          ))}
-          {waiting.length > shown.length && (
-            <button className="btn btn-sm issue-tab" onClick={() => setShowAll(true)}>show all {waiting.length}</button>
-          )}
-        </div>
+        <div className="admin-label">Applied on Drips ({applications.length})</div>
+        {applications.length === 0 && <span className="admin-meta">No applications yet.</span>}
+        {shown.length > 0 && (
+          <div className="admin-applications">
+            {shown.map((application) => (
+              <div className="admin-application" key={application.login}>
+                <div>
+                  <a href={`https://github.com/${application.login}`} target="_blank" rel="noreferrer"><strong>{application.login}</strong></a>
+                  <span className="admin-meta"> · {ago(application.appliedAt)}</span>
+                  {application.message && <p>{application.message}</p>}
+                </div>
+                {assignButton(application.login)}
+              </div>
+            ))}
+            {applications.length > shown.length && (
+              <button className="btn btn-sm issue-tab" onClick={() => setShowAll(true)}>show all {applications.length}</button>
+            )}
+          </div>
+        )}
+        {issue.commented.length > 0 && (
+          <div className="admin-meta">Commented without a Drips application: {issue.commented.join(", ")}</div>
+        )}
       </div>
       <form className="admin-actions" onSubmit={(event) => { event.preventDefault(); if (other.trim()) void onAssign(issue, other.trim()).then(() => setOther("")); }}>
         <input className="input admin-other" placeholder="GitHub username" value={other} onChange={(event) => setOther(event.target.value)} />

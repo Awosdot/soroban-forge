@@ -10,6 +10,7 @@ import {
   latestReviews,
   mergeBlocker,
   summarizeChecks,
+  type Application,
   type CheckRun,
   type Comment,
   type Review,
@@ -112,7 +113,8 @@ export type AdminIssue = {
   updatedAt: string;
   labels: string[];
   assignees: string[];
-  asked: string[];
+  applications: Application[];
+  commented: string[];
 };
 
 export async function loadIssues(): Promise<AdminIssue[]> {
@@ -126,7 +128,13 @@ export async function loadIssues(): Promise<AdminIssue[]> {
   const withComments = issues.filter((issue) => issue.comments > 0);
   for (let start = 0; start < withComments.length; start += 10) {
     const batch = await Promise.all(
-      withComments.slice(start, start + 10).map((issue) => github<Comment[]>(`/repos/${REPO}/issues/${issue.number}/comments?per_page=100`))
+      withComments.slice(start, start + 10).map(async (issue) => {
+        const all: Comment[] = [];
+        for (let page = 1; page <= Math.min(5, Math.ceil(issue.comments / 100)); page++) {
+          all.push(...(await github<Comment[]>(`/repos/${REPO}/issues/${issue.number}/comments?per_page=100&page=${page}`)));
+        }
+        return all;
+      })
     );
     comments.push(...batch.flat());
   }
@@ -138,7 +146,8 @@ export async function loadIssues(): Promise<AdminIssue[]> {
     updatedAt: issue.updated_at,
     labels: issue.labels.map(({ name }) => name),
     assignees: issue.assignees.map(({ login }) => login),
-    asked: interest.get(issue.number) ?? [],
+    applications: interest.get(issue.number)?.applications ?? [],
+    commented: interest.get(issue.number)?.commented ?? [],
   }));
 }
 

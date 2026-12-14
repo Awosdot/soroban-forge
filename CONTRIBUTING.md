@@ -129,10 +129,8 @@ verification commands. A campaign label or complexity label does not itself
 guarantee funding; the repository must first be accepted by the campaign
 organizers.
 
-If you want to work on an open task, apply through the active campaign
-dashboard **and** comment on the issue with your proposed approach, then wait
-for assignment. Maintainers assign from the comments, so an application
-without a comment may be missed. Do not
+If you want to work on an open task, comment with your proposed approach or
+apply through the active campaign dashboard and wait for assignment. Do not
 start work on a reserved task. Once assigned, create a focused branch and link
 the pull request with `Closes #<issue-number>`.
 

@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Admin area on the example site.** `/admin` asks for a password, then lets
-  a maintainer assign issues to the people who asked for them, approve fork
+  a maintainer assign issues to their Drips applicants (read from the
+  application comments Drips posts, with each applicant's message), approve fork
   workflow runs, approve reviews, update branches and squash-merge pull
   requests into `develop`. GitHub's own rules still apply, and the page says
   in plain words why a merge is blocked. Assigning on GitHub this way counts

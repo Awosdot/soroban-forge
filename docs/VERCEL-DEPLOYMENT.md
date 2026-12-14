@@ -81,10 +81,12 @@ How it is protected:
 Anyone with the password can merge into `develop`. If it leaks, change
 `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` and revoke the token.
 
-Drips: contributors apply in the Drips app, which has no public API. The
-admin page lists people who commented on each issue instead. Assigning there
-is the same as assigning on GitHub, which Drips counts; assign someone who
-applied on Drips, and assign before the pull request is merged.
+Drips: each application made in the Drips app is posted on the issue as a
+comment from the applicant, with hidden `wave:application-id` markers. The
+admin page reads those, so it lists real applications with each applicant's
+message, and shows people who only commented separately. Assigning there is
+the same as assigning on GitHub, which Drips counts; assign before the pull
+request is merged.
 
 ## Execution modes and state indicators
 
