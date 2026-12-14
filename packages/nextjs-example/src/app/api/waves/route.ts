@@ -81,6 +81,13 @@ function pointsOf(node: Node) {
   return Math.max(0, ...node.labels.nodes.map((label) => COMPLEXITY_POINTS[label.name] ?? 0));
 }
 
+const isWave = (node: Node) => node.labels.nodes.some((label) => label.name.toLowerCase() === "stellar wave");
+
+// Every Wave issue here is high, so a Stellar Wave label alone counts as high.
+function wavePoints(node: Node) {
+  return pointsOf(node) || (isWave(node) ? COMPLEXITY_POINTS["complexity: high"] : 0);
+}
+
 function report(nodes: Node[], now: number): WaveReport[] {
   return WAVES.map((wave) => {
     const issues: WaveIssue[] = [];
@@ -96,7 +103,7 @@ function report(nodes: Node[], now: number): WaveReport[] {
         );
         const last = inWave.at(-1);
         if (!last?.createdAt || !last.assignee?.login) continue;
-        const points = pointsOf(node);
+        const points = wavePoints(node);
         const issue = {
           number: node.number,
           title: node.title,
@@ -113,9 +120,8 @@ function report(nodes: Node[], now: number): WaveReport[] {
     const open = !wave.end || Date.parse(wave.end) > now;
     const planned = open
       ? nodes
-          .filter((node) => node.state === "OPEN" && !counted.has(node.number) && pointsOf(node) > 0 &&
-            node.labels.nodes.some((label) => label.name.toLowerCase() === "stellar wave"))
-          .map((node) => ({ number: node.number, title: node.title, url: node.url, closed: false, points: pointsOf(node) }))
+          .filter((node) => node.state === "OPEN" && !counted.has(node.number) && isWave(node))
+          .map((node) => ({ number: node.number, title: node.title, url: node.url, closed: false, points: wavePoints(node) }))
       : [];
     return { ...wave, issues, unlabelled, planned };
   });
