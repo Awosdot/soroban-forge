@@ -49,6 +49,8 @@ export type WaveReport = {
   end: string | null;
   issues: WaveIssue[];
   unlabelled: WaveIssue[];
+  // Open Stellar Wave issues nobody holds yet, set aside for a Wave that has not ended.
+  planned: Array<Omit<WaveIssue, "assignee" | "assignedAt">>;
 };
 
 async function fetchIssues(token: string): Promise<Node[]> {
@@ -75,7 +77,11 @@ async function fetchIssues(token: string): Promise<Node[]> {
   return all;
 }
 
-function report(nodes: Node[]): WaveReport[] {
+function pointsOf(node: Node) {
+  return Math.max(0, ...node.labels.nodes.map((label) => COMPLEXITY_POINTS[label.name] ?? 0));
+}
+
+function report(nodes: Node[], now: number): WaveReport[] {
   return WAVES.map((wave) => {
     const issues: WaveIssue[] = [];
     const unlabelled: WaveIssue[] = [];
@@ -90,7 +96,7 @@ function report(nodes: Node[]): WaveReport[] {
         );
         const last = inWave.at(-1);
         if (!last?.createdAt || !last.assignee?.login) continue;
-        const points = Math.max(0, ...node.labels.nodes.map((label) => COMPLEXITY_POINTS[label.name] ?? 0));
+        const points = pointsOf(node);
         const issue = {
           number: node.number,
           title: node.title,
@@ -103,7 +109,15 @@ function report(nodes: Node[]): WaveReport[] {
         (points > 0 ? issues : unlabelled).push(issue);
       }
     }
-    return { ...wave, issues, unlabelled };
+    const counted = new Set([...issues, ...unlabelled].map((issue) => issue.number));
+    const open = !wave.end || Date.parse(wave.end) > now;
+    const planned = open
+      ? nodes
+          .filter((node) => node.state === "OPEN" && !counted.has(node.number) && pointsOf(node) > 0 &&
+            node.labels.nodes.some((label) => label.name.toLowerCase() === "stellar wave"))
+          .map((node) => ({ number: node.number, title: node.title, url: node.url, closed: false, points: pointsOf(node) }))
+      : [];
+    return { ...wave, issues, unlabelled, planned };
   });
 }
 
@@ -116,7 +130,7 @@ export async function GET() {
     );
   }
   try {
-    const waves = report(await fetchIssues(token));
+    const waves = report(await fetchIssues(token), Date.now());
     return Response.json(
       { budget: WAVE_BUDGET_POINTS, complexityPoints: COMPLEXITY_POINTS, waves, fetchedAt: new Date().toISOString() },
       { headers: { "Cache-Control": `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=1200` } }
