@@ -627,6 +627,14 @@
         {
           "name": "InvalidState",
           "value": 17
+        },
+        {
+          "name": "ArbiterNotRegistered",
+          "value": 18
+        },
+        {
+          "name": "ArbiterAlreadyRegistered",
+          "value": 19
         }
       ]
     },
@@ -829,6 +837,14 @@
     {
       "name": "InvalidState",
       "code": 17
+    },
+    {
+      "name": "ArbiterNotRegistered",
+      "code": 18
+    },
+    {
+      "name": "ArbiterAlreadyRegistered",
+      "code": 19
     }
   ]
 }

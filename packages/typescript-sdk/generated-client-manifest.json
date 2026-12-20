@@ -1,14 +1,14 @@
 {
   "schema": "soroban-forge-generated-clients-v1",
-  "generatedAt": "2026-12-18T12:25:14.868Z",
-  "generationCommit": "0033b3312033f39bd395b0525e554dd7549810f5",
+  "generatedAt": "2026-12-20T16:54:53.516Z",
+  "generationCommit": "70c5d4642aade56bfd3c5e33d0f9b54975dfb2b9",
   "contracts": [
     {
       "crateName": "soroban-forge-escrow",
       "clientModule": "escrow",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/escrow.ts": "2d01f4a8bd3fad70a1db76a4cec9495597e0c075b9d15659fc7e3927d92665a5"
+        "src/clients/escrow.ts": "6240d755870dc0d2ea1cbb213182274c25e710bdba3e899c6f29aaa734906dff"
       }
     },
     {
@@ -16,7 +16,7 @@
       "clientModule": "vesting",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/vesting.ts": "a8285c91612a1ab05dac1364eea454ebfefe2ead9bdc9a89f7385219b645a076"
+        "src/clients/vesting.ts": "40b22cb9071743a3427d0fbf0784f51c496b841e871dadd738ec7e04daa85d79"
       },
       "standalonePackage": "vesting-client"
     },
@@ -25,7 +25,7 @@
       "clientModule": "multisig",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/multisig.ts": "5cdbc57e6e965e88ed0a0b8eb2a8b1b5ef3e465bee66441723eae374cf87a0a8"
+        "src/clients/multisig.ts": "70cba61b77795aca68ca8936475fc6447e8373b0661f20cb15d5cdc353d4cde0"
       },
       "standalonePackage": "multi-sig-wallet-client"
     },
@@ -34,7 +34,7 @@
       "clientModule": "marketplace",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/marketplace.ts": "b9108d94fc1bcbaec83b96aa3e69ba32817be6d5f05ec63ff47c241a5dda197d"
+        "src/clients/marketplace.ts": "6d4bd6646d49b9e94a4de475f1956614555331154905f9f1fa422d31cb13d813"
       },
       "standalonePackage": "marketplace-royalties-client"
     },
@@ -43,7 +43,7 @@
       "clientModule": "subscription",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/subscription.ts": "7bd3683a4812d002e89c60537c63c4778e747a27c8fb49ed096ba2b5b9119108"
+        "src/clients/subscription.ts": "04aa03969689f79482ce64d8f77d41b8a7a16502ae55288e6a34e4f84b7a2058"
       },
       "standalonePackage": "subscription-payments-client"
     },
@@ -52,7 +52,7 @@
       "clientModule": "dao",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/dao.ts": "f5f18bac33a7bd761fc2a86d91853246d632fdff2a2a96cc96feadd27f07d569"
+        "src/clients/dao.ts": "c1d929d056b2352e652304ffce8aeaa6d581bc9d2169fd653f9e4d50121f9734"
       },
       "standalonePackage": "dao-governance-client"
     }

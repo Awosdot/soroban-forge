@@ -91,6 +91,7 @@ creation so they can act later.
 | `get_release_request` | none | Returns `Option<ReleaseRequest>`; no storage write |
 | `review_period` | none | Returns the review window in seconds |
 | `get_arbiter_fee_bps` | none | Returns `0` when no fee was configured |
+| `is_arbiter_registered` | none | Returns whether the arbiter is in the external arbiter registry; no storage write |
 | `get_action_summary` | none | Caller-specific action eligibility; `NotFound` for an unknown id |
 | `get_basket_action_summary` | none | Basket-specific eligibility; no mutation |
 | `get_status` | none | `NotFound` for an unknown id; covers both record kinds |
