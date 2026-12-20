@@ -59,10 +59,13 @@ const SUBSCRIPTION_BALANCE = {
 } as const;
 
 export const ESCROW_EVENT_SPECS = {
+  ArbiterRegistered: { topics: 1, fields: { arbiter: "address" } },
+  ArbiterRemoved: { topics: 1, fields: { arbiter: "address" } },
   ArbiterReplaced: {
     topics: 1,
     fields: { escrow_id: "u64", old_arbiter: "address", new_arbiter: "address" },
   },
+  ArbiterSelected: { topics: 1, fields: { escrow_id: "u64", arbiter: "address" } },
   BasketCancelled: { topics: 1, fields: BASKET_DATA },
   BasketCreated: { topics: 1, fields: BASKET_DATA },
   BasketDeposited: { topics: 1, fields: BASKET_DATA },

@@ -62,6 +62,9 @@ function escrowId(event: EscrowContractEvent): bigint {
       return event.fields.new_deadline;
     case "ReleaseRequested":
       return event.fields.release_at;
+    case "ArbiterRegistered":
+    case "ArbiterRemoved":
+      return 0n;
     default:
       return event.fields.escrow_id;
   }
