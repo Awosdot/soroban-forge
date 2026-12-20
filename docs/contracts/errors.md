@@ -27,6 +27,8 @@ Error codes start at `1` (`0` is reserved by the Soroban host runtime).
 | `15` | `ProposerCooldown` | Proposer reached maximum allowed concurrent active proposals. | DAO Governance |
 | `16` | `ReleasePending` | A seller's release request is waiting out its review window, so the buyer's refund is blocked. | Escrow |
 | `17` | `InvalidState` | The current lifecycle state does not allow the operation. | Escrow, DAO Governance |
+| `18` | `ArbiterNotRegistered` | The selected arbiter is not in the external arbiter registry. | Escrow |
+| `19` | `ArbiterAlreadyRegistered` | The arbiter is already present in the external arbiter registry. | Escrow |
 
 ---
 
@@ -104,3 +106,9 @@ Emitted when an operation is rejected because the current lifecycle state does n
 - **Escrow**: arbiter replacement (`update_arbiter_index`) when the escrow status is neither `Pending` nor `Funded`.
 
 Callers should inspect the entity's current state and retry only when it enters a state that allows the operation.
+
+### `ForgeError::ArbiterNotRegistered` (18)
+Emitted by Escrow `create_escrow_with_registry` when the chosen arbiter is not in the registry (never registered or since removed), and by `remove_arbiter` for an unregistered address. Choose a registered arbiter or ask the arbiter to call `register_arbiter`. Escrows that already selected an arbiter are unaffected by later removal.
+
+### `ForgeError::ArbiterAlreadyRegistered` (19)
+Emitted by Escrow `register_arbiter` when the arbiter is already registered. No action is needed.

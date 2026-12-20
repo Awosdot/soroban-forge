@@ -758,6 +758,41 @@ pub trait SorobanForgeEscrow {
     // Deadline extension
     // -------------------------------------------------------------------
 
+    /// Register `arbiter` in the external arbiter registry. Authorized by the
+    /// arbiter themself.
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::ArbiterAlreadyRegistered`] — already registered.
+    fn register_arbiter(env: Env, arbiter: Address) -> Result<(), ForgeError>;
+
+    /// Remove `arbiter` from the registry. Authorized by the arbiter. Escrows
+    /// that already selected them are unaffected.
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::ArbiterNotRegistered`] — not registered.
+    fn remove_arbiter(env: Env, arbiter: Address) -> Result<(), ForgeError>;
+
+    /// Whether `arbiter` is currently registered.
+    fn is_arbiter_registered(env: Env, arbiter: Address) -> bool;
+
+    /// Create an escrow whose arbiter must be registered. Buyer-authorized.
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::ArbiterNotRegistered`] — `arbiter` is not registered.
+    /// * Everything `create_escrow` returns.
+    fn create_escrow_with_registry(
+        env: Env,
+        buyer: Address,
+        seller: Address,
+        arbiter: Address,
+        token: Address,
+        amount: i128,
+        timeout: u64,
+    ) -> Result<u64, ForgeError>;
+
     /// Replace the arbiter in Pending or Funded with buyer and seller authorization.
     fn replace_arbiter(env: Env, escrow_id: u64, new_arbiter: Address) -> Result<(), ForgeError>;
 
@@ -1282,6 +1317,10 @@ pub enum DataKey {
     /// The [`MilestoneSchedule`] of milestone escrow `u64`. Absent for every
     /// other escrow, which is how ad-hoc release paths tell them apart.
     Milestones(u64),
+    /// Registry membership of an external arbiter. Present (`true`) while the
+    /// `Address` is registered; removed on deregistration. Persistent, one
+    /// entry per arbiter, so registry size never bloats a shared entry.
+    Arbiter(Address),
 }
 
 /// The deployable escrow contract.
@@ -1374,6 +1413,104 @@ impl Escrow {
             DEFAULT_REVIEW_PERIOD,
             0,
         )
+    }
+
+    // -------------------------------------------------------------------
+    // External arbiter registry
+    // -------------------------------------------------------------------
+
+    /// Register `arbiter` in the external arbiter registry. The arbiter
+    /// authorizes their own registration, so nobody can enrol (or be made
+    /// answerable for) an arbiter who did not consent.
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::ArbiterAlreadyRegistered`] — already in the registry.
+    pub fn register_arbiter(env: Env, arbiter: Address) -> Result<(), ForgeError> {
+        arbiter.require_auth();
+        let key = DataKey::Arbiter(arbiter.clone());
+        if env.storage().persistent().has(&key) {
+            return Err(ForgeError::ArbiterAlreadyRegistered);
+        }
+        env.storage().persistent().set(&key, &true);
+        bump_entry(&env, &key);
+        events::ArbiterRegistered { arbiter }.publish(&env);
+        Ok(())
+    }
+
+    /// Remove `arbiter` from the registry. Only the arbiter authorizes.
+    ///
+    /// Removal only affects *future* selection: escrows that already selected
+    /// the arbiter keep them, so funds are never stranded behind a departed
+    /// arbiter (parties may still `replace_arbiter`).
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::ArbiterNotRegistered`] — not in the registry.
+    pub fn remove_arbiter(env: Env, arbiter: Address) -> Result<(), ForgeError> {
+        arbiter.require_auth();
+        let key = DataKey::Arbiter(arbiter.clone());
+        if !env.storage().persistent().has(&key) {
+            return Err(ForgeError::ArbiterNotRegistered);
+        }
+        env.storage().persistent().remove(&key);
+        events::ArbiterRemoved { arbiter }.publish(&env);
+        Ok(())
+    }
+
+    /// Whether `arbiter` is currently in the registry.
+    pub fn is_arbiter_registered(env: Env, arbiter: Address) -> bool {
+        let key = DataKey::Arbiter(arbiter);
+        let present = env.storage().persistent().has(&key);
+        if present {
+            bump_entry(&env, &key);
+        }
+        present
+    }
+
+    /// Create an escrow whose arbiter is selected from the registry.
+    ///
+    /// Identical to `create_escrow` (buyer-authorized) except `arbiter` must
+    /// be registered at creation time. The selection is recorded on the
+    /// escrow; `resolve` then accepts only that arbiter's authorization.
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::ArbiterNotRegistered`] — `arbiter` is not registered.
+    /// * Everything `create_escrow` returns.
+    pub fn create_escrow_with_registry(
+        env: Env,
+        buyer: Address,
+        seller: Address,
+        arbiter: Address,
+        token: Address,
+        amount: i128,
+        timeout: u64,
+    ) -> Result<u64, ForgeError> {
+        if !env
+            .storage()
+            .persistent()
+            .has(&DataKey::Arbiter(arbiter.clone()))
+        {
+            return Err(ForgeError::ArbiterNotRegistered);
+        }
+        let id = Self::create_single(
+            &env,
+            buyer,
+            seller,
+            arbiter.clone(),
+            token,
+            amount,
+            timeout,
+            DEFAULT_REVIEW_PERIOD,
+            0,
+        )?;
+        events::ArbiterSelected {
+            escrow_id: id,
+            arbiter,
+        }
+        .publish(&env);
+        Ok(id)
     }
 
     /// Create an escrow whose arbiter earns `arbiter_fee_bps` of the disputed
@@ -3552,6 +3689,25 @@ mod events {
     use super::*;
 
     #[contractevent]
+    pub struct ArbiterRegistered {
+        #[topic]
+        pub arbiter: Address,
+    }
+
+    #[contractevent]
+    pub struct ArbiterRemoved {
+        #[topic]
+        pub arbiter: Address,
+    }
+
+    #[contractevent]
+    pub struct ArbiterSelected {
+        #[topic]
+        pub escrow_id: u64,
+        pub arbiter: Address,
+    }
+
+    #[contractevent]
     pub struct ArbiterReplaced {
         #[topic]
         pub escrow_id: u64,
@@ -4030,3 +4186,6 @@ mod milestone_props;
 
 #[cfg(test)]
 mod arbiter_replacement_tests;
+
+#[cfg(test)]
+mod arbiter_registry_tests;

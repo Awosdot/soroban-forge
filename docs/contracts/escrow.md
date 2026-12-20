@@ -9,6 +9,12 @@ fn create_escrow(buyer, seller, arbiter, token, amount, timeout) -> Result<u64, 
 fn create_escrow_with_review(buyer, seller, arbiter, token, amount, timeout, review_period) -> Result<u64, ForgeError>
 fn deposit(escrow_id) -> Result<(), ForgeError>
 
+// External arbiter registry (see "External arbiter registry" below)
+fn register_arbiter(arbiter) -> Result<(), ForgeError>             // the arbiter
+fn remove_arbiter(arbiter) -> Result<(), ForgeError>               // the arbiter
+fn is_arbiter_registered(arbiter) -> bool
+fn create_escrow_with_registry(buyer, seller, arbiter, token, amount, timeout) -> Result<u64, ForgeError>
+
 // Seller is paid after a review window (see below)
 fn request_release(escrow_id, amount) -> Result<u64, ForgeError>    // seller; returns release_at
 fn approve_release(escrow_id) -> Result<(), ForgeError>             // buyer: pay now
@@ -408,3 +414,52 @@ return `InvalidState`. Passing the current arbiter, buyer, or seller returns
 A successful replacement updates the participant index in creation order and
 emits `ArbiterReplaced` with the escrow ID and both arbiter addresses. The new
 arbiter authorizes resolution of future disputes.
+
+## External arbiter registry
+
+Arbiters can enrol in a contract-wide registry so buyers can pick a known
+third party instead of agreeing one out of band.
+
+- `register_arbiter(arbiter)` — authorized by the **arbiter** themself, so no
+  one can enrol an arbiter who did not consent. Returns
+  `ArbiterAlreadyRegistered` on a duplicate. Emits `ArbiterRegistered`.
+- `remove_arbiter(arbiter)` — authorized by the arbiter. Returns
+  `ArbiterNotRegistered` if absent. Emits `ArbiterRemoved`.
+- `is_arbiter_registered(arbiter)` — read-only membership check.
+- `create_escrow_with_registry(...)` — same as `create_escrow`
+  (buyer-authorized) but the arbiter must currently be registered, otherwise
+  `ArbiterNotRegistered`. The selection is stored in `EscrowData.arbiter` and
+  announced with `ArbiterSelected { escrow_id, arbiter }`, alongside the usual
+  `EscrowCreated`.
+
+Registry membership is a persistent entry per arbiter
+(`DataKey::Arbiter(Address)`), so registry size never inflates a shared entry.
+
+**Removal is not retroactive.** It only blocks *future* selection. Escrows that
+already selected the arbiter keep them and they can still `resolve`, so funds
+are never stranded behind a departed arbiter. Buyer and seller can still swap
+arbiters with `replace_arbiter` while the escrow is Pending or Funded.
+
+### Dispute resolution flow
+
+1. Arbiter registers; buyer creates the escrow selecting them and deposits.
+2. Buyer or seller calls `dispute`, freezing the **remaining** balance.
+3. Only the selected arbiter's authorization satisfies `resolve(escrow_id,
+   in_favor_of_seller)`. The buyer, the seller, and any other arbiter (even a
+   registered one) are rejected before any token moves.
+4. `resolve` pays the whole remaining balance (minus the escrow's arbiter fee,
+   if one was set at creation) to the chosen party and the escrow becomes
+   `Completed` (seller) or `Refunded` (buyer).
+
+**Finality.** A resolved escrow is terminal: a second `resolve` returns
+`InvalidInput`, and `refund`/`refund_expired` cannot touch it. Funds are
+conserved: the payout equals the remaining balance, the contract holds nothing
+for that escrow afterwards, and amounts already paid by `release_partial` are
+not paid again.
+
+**Refund and expiry paths are unchanged.** Before a dispute, the seller's
+`refund` and the permissionless `refund_expired` after the deadline behave
+exactly as for any escrow. Once disputed, only the arbiter can settle.
+
+New errors: `ArbiterNotRegistered` (18), `ArbiterAlreadyRegistered` (19); see
+[errors.md](errors.md).

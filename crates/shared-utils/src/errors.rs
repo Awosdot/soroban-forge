@@ -66,6 +66,12 @@ pub enum ForgeError {
     ReleasePending = 16,
     /// The current lifecycle state does not allow the operation.
     InvalidState = 17,
+    /// The selected arbiter is not in the external arbiter registry (never
+    /// registered, or since removed). Kept distinct from
+    /// [`ForgeError::NotFound`] so a wallet can prompt for a different arbiter.
+    ArbiterNotRegistered = 18,
+    /// The arbiter is already present in the external arbiter registry.
+    ArbiterAlreadyRegistered = 19,
 }
 
 #[cfg(test)]
@@ -167,6 +173,14 @@ mod tests {
             (
                 ForgeError::InvalidState,
                 "the current lifecycle state does not allow the operation; the caller should inspect the entity's current state and retry when it enters an appropriate state"
+            ),
+            (
+                ForgeError::ArbiterNotRegistered,
+                "the selected arbiter is not in the external arbiter registry; the caller should choose a registered arbiter or ask the arbiter to register"
+            ),
+            (
+                ForgeError::ArbiterAlreadyRegistered,
+                "the arbiter is already present in the external arbiter registry; no action is needed"
             ),
         ];
     }
