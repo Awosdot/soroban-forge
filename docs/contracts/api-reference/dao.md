@@ -5,7 +5,7 @@
 - **Contract**: `soroban-forge-dao-governance`
 - **Crate**: `crates/dao-governance`
 - **Spec**: `packages/typescript-sdk/src/abi-fixtures/dao.json` (`soroban-forge/contract-abi@1`)
-- **Entrypoints**: 33
+- **Entrypoints**: 36
 
 See also the [DAO Governance guide](../dao-governance.md) and the [API reference index](./README.md).
 
@@ -15,25 +15,25 @@ See also the [DAO Governance guide](../dao-governance.md) and the [API reference
 
 - **Args**: `proposal_id`: `u64`, `proposer`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `configure_bond`
 
 - **Args**: `token`: `address`, `amount`: `i128`, `treasury`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `delegate`
 
 - **Args**: `from`: `address`, `to`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `execute`
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_active_proposal_count`
 
@@ -45,7 +45,7 @@ See also the [DAO Governance guide](../dao-governance.md) and the [API reference
 
 - **Args**: None
 - **Returns**: `result<udt:BondConfig,udt:ForgeError>`
-- **Errors**: `BondConfig`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `BondConfig`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_delegate`
 
@@ -57,19 +57,25 @@ See also the [DAO Governance guide](../dao-governance.md) and the [API reference
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<udt:DependencyView,udt:ForgeError>`
-- **Errors**: `DependencyView`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `DependencyView`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_governance_policy`
 
 - **Args**: None
 - **Returns**: `result<udt:GovernancePolicy,udt:ForgeError>`
-- **Errors**: `GovernancePolicy`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `GovernancePolicy`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+
+### `get_guardian`
+
+- **Args**: None
+- **Returns**: `option<address>`
+- **Errors**: None (function does not return a `Result`)
 
 ### `get_proposal`
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<udt:Proposal,udt:ForgeError>`
-- **Errors**: `Proposal`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `Proposal`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_proposal_count`
 
@@ -81,61 +87,61 @@ See also the [DAO Governance guide](../dao-governance.md) and the [API reference
 
 - **Args**: `state`: `udt:ProposalState`, `offset`: `u32`, `limit`: `u32`
 - **Returns**: `result<vec<u64>,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_proposal_policy`
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<udt:GovernancePolicy,udt:ForgeError>`
-- **Errors**: `GovernancePolicy`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `GovernancePolicy`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_proposal_snapshot`
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<udt:ProposalSnapshot,udt:ForgeError>`
-- **Errors**: `ProposalSnapshot`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ProposalSnapshot`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_proposal_status`
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<udt:ProposalStatus,udt:ForgeError>`
-- **Errors**: `ProposalStatus`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ProposalStatus`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_proposals`
 
 - **Args**: `offset`: `u32`, `limit`: `u32`
 - **Returns**: `result<vec<udt:Proposal>,udt:ForgeError>`
-- **Errors**: `Proposal`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `Proposal`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_proposals_batch`
 
 - **Args**: `proposal_ids`: `vec<u64>`
 - **Returns**: `result<vec<udt:ProposalLookupResult>,udt:ForgeError>`
-- **Errors**: `ProposalLookupResult`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ProposalLookupResult`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_vote_receipt`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`
 - **Returns**: `result<udt:VoteReceipt,udt:ForgeError>`
-- **Errors**: `VoteReceipt`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `VoteReceipt`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_vote_revision_count`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`
 - **Returns**: `result<u32,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_vote_snapshot`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`
 - **Returns**: `result<udt:VoteSnapshot,udt:ForgeError>`
-- **Errors**: `VoteSnapshot`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `VoteSnapshot`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_voter_weight`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`
 - **Returns**: `result<i128,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `get_voting_power`
 
@@ -147,67 +153,79 @@ See also the [DAO Governance guide](../dao-governance.md) and the [API reference
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<u64,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `has_voted`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`
 - **Returns**: `result<bool,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `initialize`
 
 - **Args**: `governance_token`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `propose`
 
 - **Args**: `proposer`: `address`, `target`: `address`, `action`: `bytes`, `duration`: `u64`, `requires`: `vec<u64>`, `conflicts_with`: `option<u64>`
 - **Returns**: `result<u64,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `propose_with_delay`
 
 - **Args**: `proposer`: `address`, `target`: `address`, `action`: `bytes`, `delay`: `u64`, `duration`: `u64`, `requires`: `vec<u64>`, `conflicts_with`: `option<u64>`
 - **Returns**: `result<u64,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `revise_vote`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`, `support`: `bool`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `set_governance_address`
 
 - **Args**: `governance`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `set_governance_policy`
 
 - **Args**: `quorum_bps`: `u32`, `min_participation`: `i128`, `voting_period`: `u64`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+
+### `set_guardian`
+
+- **Args**: `guardian`: `option<address>`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `touch_ttl`
 
 - **Args**: `proposal_id`: `u64`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `undelegate`
 
 - **Args**: `from`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+
+### `veto_proposal`
+
+- **Args**: `proposal_id`: `u64`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ### `vote`
 
 - **Args**: `proposal_id`: `u64`, `voter`: `address`, `support`: `bool`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
 
 ## Error codes
 
@@ -230,3 +248,6 @@ See also the [DAO Governance guide](../dao-governance.md) and the [API reference
 | 15 | `ProposerCooldown` |
 | 16 | `ReleasePending` |
 | 17 | `InvalidState` |
+| 18 | `TrancheIndexOutOfRange` |
+| 19 | `ArbiterNotRegistered` |
+| 20 | `ArbiterAlreadyRegistered` |

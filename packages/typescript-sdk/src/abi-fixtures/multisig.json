@@ -1036,12 +1036,16 @@
           "value": 17
         },
         {
-          "name": "ArbiterNotRegistered",
+          "name": "TrancheIndexOutOfRange",
           "value": 18
         },
         {
-          "name": "ArbiterAlreadyRegistered",
+          "name": "ArbiterNotRegistered",
           "value": 19
+        },
+        {
+          "name": "ArbiterAlreadyRegistered",
+          "value": 20
         }
       ]
     },
@@ -1354,12 +1358,16 @@
       "code": 17
     },
     {
-      "name": "ArbiterNotRegistered",
+      "name": "TrancheIndexOutOfRange",
       "code": 18
     },
     {
-      "name": "ArbiterAlreadyRegistered",
+      "name": "ArbiterNotRegistered",
       "code": 19
+    },
+    {
+      "name": "ArbiterAlreadyRegistered",
+      "code": 20
     }
   ]
 }

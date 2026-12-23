@@ -82,6 +82,8 @@ creation so they can act later.
 | `extend_deadline` | buyer | `NotFound`; `InvalidInput` (not `Funded` or new timeout not greater); `ArithmeticOverflow` | none |
 | `extend_basket_deadline` | buyer | `NotFound`; `InvalidInput` (not `Funded` or new timeout not greater); `ArithmeticOverflow` | none |
 | `touch_ttl` | none (keeper) | `NotFound` (no escrow record) | none; extends the persistent entry TTL only |
+| `create_milestone_escrow_v2` | buyer | `InvalidInput` (zero timeout, no milestones, more than `MAX_MILESTONES`, a non-positive milestone amount, or `deadlines` length differing from `amounts`); `ArithmeticOverflow` (milestone total or id counter) | none at creation; the total is funded separately |
+| `execute_milestone` | none (permissionless after the milestone deadline) | `NotFound` (no milestone escrow); `InvalidInput` (not `Funded`, not the next unpaid milestone, or no deadline set); `DeadlineReached` (milestone deadline has not passed yet); `TokenTransferFailed` | contract → seller, exactly that milestone's amount; the last execution completes the escrow |
 
 ### Read-only queries
 
@@ -113,6 +115,8 @@ funder sign and pulls the schedule's total into custody before recording it.
 | --- | --- | --- | --- |
 | `create_schedule` | beneficiary and funder | `InvalidInput` (non-positive amount, zero duration, cliff after duration, funder equals beneficiary); `ArithmeticOverflow` (id counter); `TokenTransferFailed` | funder → contract, `total_amount` before the schedule is recorded |
 | `create_tranche_schedule` | beneficiary and funder | `InvalidInput` (empty table, more than 32 tranches, non-positive amount, non-increasing offsets); `ArithmeticOverflow`; `TokenTransferFailed` | funder → contract, the table's total before the schedule is recorded |
+| `create_tranche_vesting_schedule` | beneficiary and funder | `InvalidInput` (empty/oversized table, non-positive amount, zero/oversized duration, cliff after duration, funder equals beneficiary); `ArithmeticOverflow`; `TokenTransferFailed` | funder → contract, the table's total before the schedule is recorded |
+| `claim_tranche` | current beneficiary | `NotFound` (not a cliffed-tranche id); `TrancheIndexOutOfRange`; `TokenTransferFailed`; `ArithmeticOverflow` | contract → current beneficiary, selected tranche's vested remainder |
 | `create_schedules_batch` | funder | `InvalidInput` (empty or more than 10 entries, mixed tokens, invalid entry); `ArithmeticOverflow` (aggregate); `TokenTransferFailed` | funder → contract, aggregate transfer before any record is written |
 | `revoke` | funder recorded on the linear schedule | `NotFound` (unknown or tranche id); `InvalidInput` (already `Completed` or `Revoked`); authorization failure for a non-funder | none; freezes the vested amount only |
 | `refund_revoked` | funder recorded on the linear schedule | `NotFound`; `InvalidInput` (not `Revoked`); `ArithmeticOverflow`; `TokenTransferFailed` | contract → funder, unvested remainder |
@@ -123,6 +127,7 @@ funder sign and pulls the schedule's total into custody before recording it.
 | `cancel_reassignment` | funder recorded on the linear schedule | `NotFound`; `InvalidInput` (no pending proposal); authorization failure for a non-funder | none; clears the pending proposal |
 | `claim` | current beneficiary | `NotFound`; `TokenTransferFailed`; `ArithmeticOverflow`; a zero claim returns before any transfer | contract → current beneficiary |
 | `claim_for` | explicitly named beneficiary, including a former beneficiary | `NotFound`; `TokenTransferFailed`; `ArithmeticOverflow` | contract → named beneficiary |
+| `touch_ttl` | none (permissionless keeper) | `NotFound` (unknown or archived schedule id) | none; extends persistent schedule and companion entry TTLs only |
 
 ### Read-only queries
 
@@ -139,6 +144,8 @@ funder sign and pulls the schedule's total into custody before recording it.
 | `pending_beneficiary` | none | Proposed beneficiary, if any; `NotFound` for an unknown id |
 | `preview_claimable` | none | Claimable amount, evaluation timestamp and next unlock boundary at the current ledger time; `NotFound` for an unknown id |
 | `preview_tranche` | none | Alias of `preview_claimable` |
+| `claimable_tranche` | none | Claimable amount of one tranche of a cliffed-tranche schedule; `NotFound` for any other id; `TrancheIndexOutOfRange` |
+| `get_tranche_vesting_schedule` | none | `NotFound` for an unknown id or an id of another schedule kind |
 
 ## Multi-Sig Wallet
 
@@ -220,6 +227,8 @@ The proposal bond is the only token custody in this contract.
 | `configure_bond` | none (first caller fixes token, amount, and treasury) | `AlreadyInitialized`; `InvalidInput` (non-positive bond) | none |
 | `set_governance_address` | current governance address (the contract itself until one is set) | host authorization failure for anyone else; returns no `ForgeError` of its own and never `NotInitialized`, since governance defaults to the contract address | none |
 | `set_governance_policy` | governance address (the contract itself until one is set) | `InvalidInput` (quorum above 10 000 bps, negative minimum participation, zero voting period); authorization failure | none; applies to proposals created afterwards |
+| `set_guardian` | governance address (the contract itself until one is set) | `Unauthorized` (host authorization failure for non-governance callers) | none; `None` clears the configured guardian |
+| `veto_proposal` | guardian address | `Unauthorized` (no guardian configured); `InvalidInput` (proposal not `Succeeded`); `ArithmeticOverflow`; `TokenTransferFailed` | contract -> treasury if a posted bond exists; moves proposal to `Vetoed` |
 | `propose` | proposer | `NotInitialized` (no bond configured); `InvalidInput` (zero duration or invalid dependency edge); `NotFound` (unknown dependency); `ProposerCooldown`; `ArithmeticOverflow`; `TokenTransferFailed` | proposer → contract, bond pulled before any state write |
 | `propose_with_delay` | proposer | Same failures as `propose`, plus `InvalidInput` for an invalid voting delay | proposer → contract, bond pulled before the proposal is stored |
 | `vote` | voter | `NotInitialized`; `InvalidInput` (inactive proposal, duplicate vote, zero token balance); `DeadlineReached`; `ArithmeticOverflow` | none |
@@ -252,6 +261,7 @@ The proposal bond is the only token custody in this contract.
 | `get_voting_start` | none | Voting start timestamp (`0` when not delayed); `NotFound` |
 | `get_governance_policy` | none | Currently configured governance policy |
 | `get_delegate` | none | Address the account delegated to, or `None` |
+| `get_guardian` | none | Currently configured guardian address, or `None` |
 | `get_voting_power` | none | Own balance plus weight delegated in transitively; `0` for an account that has delegated away or before initialization |
 | `get_active_proposal_count` | none | No errors |
 
@@ -346,9 +356,11 @@ settlement. One payer signature covers every nested token transfer in a batch.
 | `get_recipient_earnings` | none | Lifetime royalties paid to the recipient in the given token; zero before any payout |
 | `get_royalty` | none | `NotFound` for an unknown collection; legacy view of a split |
 | `get_royalty_splits` | none | `NotFound` for an unknown collection |
+| `get_configured_collections` | none | `InvalidInput` (`limit` zero or above 20) |
 | `get_royalty_tiers` | none | Configured price-bracket tiers; empty when none are set |
 | `get_pending_rotation` | none | Proposed new recipient, or `None` when no rotation is pending |
 | `get_settlement_summary` | none | `NotFound` until the first successful settlement |
+| `get_settlement_summary_for_token` | none | `NotFound` until the first successful settlement in that token |
 | `quote_sale` | none | `NotFound`; `InvalidInput` (non-positive amount); `ArithmeticOverflow` |
 | `quote_sales` | none | `NotFound`; `InvalidInput` (empty or oversized batch, non-positive amount); `ArithmeticOverflow` — the same errors as `settle_sales`, without moving tokens or writing storage |
 | `preview_settlement` | none | `NotFound`; `InvalidInput` (non-positive amount) |

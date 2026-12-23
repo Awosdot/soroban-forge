@@ -87,6 +87,22 @@
       ]
     },
     {
+      "name": "get_configured_collections",
+      "inputs": [
+        {
+          "name": "cursor",
+          "type": "u32"
+        },
+        {
+          "name": "limit",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        "result<udt:CollectionPage,udt:ForgeError>"
+      ]
+    },
+    {
       "name": "get_max_royalty_cap",
       "inputs": [
         {
@@ -176,6 +192,22 @@
       ],
       "outputs": [
         "result<udt:SettlementSummary,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "get_settlement_summary_for_token",
+      "inputs": [
+        {
+          "name": "collection",
+          "type": "address"
+        },
+        {
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "result<udt:TokenSettlementSummary,udt:ForgeError>"
       ]
     },
     {
@@ -611,6 +643,20 @@
       ]
     },
     {
+      "kind": "struct",
+      "name": "CollectionPage",
+      "fields": [
+        {
+          "name": "collections",
+          "type": "vec<address>"
+        },
+        {
+          "name": "next_cursor",
+          "type": "option<u32>"
+        }
+      ]
+    },
+    {
       "kind": "error-enum",
       "name": "ForgeError",
       "variants": [
@@ -683,12 +729,16 @@
           "value": 17
         },
         {
-          "name": "ArbiterNotRegistered",
+          "name": "TrancheIndexOutOfRange",
           "value": 18
         },
         {
-          "name": "ArbiterAlreadyRegistered",
+          "name": "ArbiterNotRegistered",
           "value": 19
+        },
+        {
+          "name": "ArbiterAlreadyRegistered",
+          "value": 20
         }
       ]
     },
@@ -821,6 +871,28 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "kind": "struct",
+      "name": "TokenSettlementSummary",
+      "fields": [
+        {
+          "name": "gross_volume",
+          "type": "i128"
+        },
+        {
+          "name": "royalties_paid",
+          "type": "i128"
+        },
+        {
+          "name": "sales",
+          "type": "u32"
+        },
+        {
+          "name": "token",
+          "type": "address"
+        }
+      ]
     }
   ],
   "errors": [
@@ -893,12 +965,16 @@
       "code": 17
     },
     {
-      "name": "ArbiterNotRegistered",
+      "name": "TrancheIndexOutOfRange",
       "code": 18
     },
     {
-      "name": "ArbiterAlreadyRegistered",
+      "name": "ArbiterNotRegistered",
       "code": 19
+    },
+    {
+      "name": "ArbiterAlreadyRegistered",
+      "code": 20
     }
   ]
 }

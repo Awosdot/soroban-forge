@@ -24,7 +24,7 @@ export const FORGE_ERRORS: Record<number, string> = {
   8: "InsufficientAllowance", 9: "ArithmeticOverflow", 10: "Custom",
   11: "TokenTransferFailed", 12: "ContractInvocationFailed", 13: "WithdrawalLimitExceeded",
   14: "SubscriptionPastDue", 15: "ProposerCooldown", 16: "ReleasePending", 17: "InvalidState",
-  18: "ArbiterNotRegistered", 19: "ArbiterAlreadyRegistered",
+  18: "TrancheIndexOutOfRange", 19: "ArbiterNotRegistered", 20: "ArbiterAlreadyRegistered",
 };
 
 export type AbiInput = { name: string; type: string };
@@ -62,8 +62,9 @@ export function assertForgeErrors(ForgeError: unknown): void {
   const runtime = ForgeError as Record<number, { message: string }>;
   const runtimeCodes = Object.keys(runtime).map(Number).sort((a, b) => a - b);
 
-  assert.deepEqual(runtimeCodes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-  for (let code = 1; code <= 19; code += 1) {
+  const expectedCodes = Object.keys(FORGE_ERRORS).map(Number).sort((a, b) => a - b);
+  assert.deepEqual(runtimeCodes, expectedCodes);
+  for (const code of expectedCodes) {
     assert.equal(runtime[code]?.message, FORGE_ERRORS[code], `ForgeError ${code} name/message`);
   }
 }
