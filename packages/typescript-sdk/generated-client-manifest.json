@@ -1,7 +1,7 @@
 {
   "schema": "soroban-forge-generated-clients-v1",
-  "generatedAt": "2026-12-23T16:25:31.038Z",
-  "generationCommit": "9116c9321e64b0ee2f319aad6b3eef4edb9ab6bf",
+  "generatedAt": "2026-12-23T16:36:22.623Z",
+  "generationCommit": "565d417257c1054e3f9eb5ad6bf44a76ebbfcb52",
   "contracts": [
     {
       "crateName": "soroban-forge-escrow",
@@ -34,7 +34,7 @@
       "clientModule": "marketplace",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/marketplace.ts": "3c0a73e8e9384f696f2dc5f244e6bb4cfae082e7f59874411c6989c569171398"
+        "src/clients/marketplace.ts": "dc1f20a1dc17c10bf043eceaedc88fd6324683e3a4e4ffa1270e4ae99a8274ab"
       },
       "standalonePackage": "marketplace-royalties-client"
     },
