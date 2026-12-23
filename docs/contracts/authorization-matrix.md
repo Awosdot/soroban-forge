@@ -351,6 +351,7 @@ settlement. One payer signature covers every nested token transfer in a batch.
 | `get_royalty_tiers` | none | Configured price-bracket tiers; empty when none are set |
 | `get_pending_rotation` | none | Proposed new recipient, or `None` when no rotation is pending |
 | `get_settlement_summary` | none | `NotFound` until the first successful settlement |
+| `get_settlement_summary_for_token` | none | `NotFound` until the first successful settlement in that token |
 | `quote_sale` | none | `NotFound`; `InvalidInput` (non-positive amount); `ArithmeticOverflow` |
 | `quote_sales` | none | `NotFound`; `InvalidInput` (empty or oversized batch, non-positive amount); `ArithmeticOverflow` — the same errors as `settle_sales`, without moving tokens or writing storage |
 | `preview_settlement` | none | `NotFound`; `InvalidInput` (non-positive amount) |
