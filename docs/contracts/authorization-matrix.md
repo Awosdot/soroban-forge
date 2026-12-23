@@ -299,6 +299,10 @@ opt-in.
 | `cancel` | subscriber | `NotFound`; `InvalidInput` (already `Cancelled`) | none; prepaid balance is not refunded here |
 | `cancel_by_provider` | provider | `NotFound`; `InvalidInput` (already `Cancelled`); `TokenTransferFailed` | contract → subscriber, unspent prepaid balance |
 | `touch_ttl` | none (keeper) | `NotFound` (no subscription record) | none; extends the persistent entry TTL only |
+| `create_plan` | provider | `InvalidInput` (non-positive amount or period, or invalid quota); `ArithmeticOverflow` | none |
+| `subscribe_to_plan` | subscriber | `NotFound`; `InvalidState` (plan withdrawn) | none at creation; later pull-mode charges spend the subscriber's token allowance to this contract |
+| `change_to_plan` | subscriber and provider | `NotFound`; `InvalidInput` (inactive subscription or plan, different provider, token or period, identical terms, or usage already recorded); `ArithmeticOverflow` | none; grants prorated credit |
+| `cancel_plan` | provider | `NotFound`; `InvalidInput` (already withdrawn) | none; existing subscriptions keep their terms |
 
 ### Read-only queries
 
@@ -318,6 +322,8 @@ opt-in.
 | `get_subscription_count` | none | No errors |
 | `subscriptions_for_subscriber` | none | `InvalidInput` for zero limit; empty page when out of bounds |
 | `subscriptions_for_provider` | none | `InvalidInput` for zero limit; empty page when out of bounds |
+| `get_plan` | none | `NotFound` for an unknown plan |
+| `plan_count` | none | Returns `0` before any plan exists |
 
 ## Marketplace Royalties
 
