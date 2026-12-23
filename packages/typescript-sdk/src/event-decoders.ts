@@ -317,10 +317,39 @@ export const SUBSCRIPTION_EVENT_SPECS = {
     },
   },
   Deposited: { topics: 1, fields: SUBSCRIPTION_BALANCE },
+  PlanCancelled: {
+    topics: 2,
+    fields: { plan_id: "u64", provider: "address" },
+  },
   PlanChanged: {
     topics: 1,
     fields: {
       subscription_id: "u64",
+      old_amount: "i128",
+      new_amount: "i128",
+      credit: "i128",
+    },
+  },
+  PlanCreated: {
+    topics: 2,
+    fields: {
+      plan_id: "u64",
+      provider: "address",
+      token: "address",
+      amount: "i128",
+      period: "u64",
+      quotas: "vec<udt:MetricQuota>",
+    },
+  },
+  PlanSubscribed: {
+    topics: 2,
+    fields: { subscription_id: "u64", plan_id: "u64", amount: "i128" },
+  },
+  TierChanged: {
+    topics: 2,
+    fields: {
+      subscription_id: "u64",
+      plan_id: "u64",
       old_amount: "i128",
       new_amount: "i128",
       credit: "i128",

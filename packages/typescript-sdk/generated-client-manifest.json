@@ -1,7 +1,7 @@
 {
   "schema": "soroban-forge-generated-clients-v1",
-  "generatedAt": "2026-12-23T16:37:22.737Z",
-  "generationCommit": "2e4ac5be977aa023c1c7ffcbd00704c826271561",
+  "generatedAt": "2026-12-23T20:52:56.023Z",
+  "generationCommit": "2be8ec2f1eef4f30428eeb750bed91163ebcf9f2",
   "contracts": [
     {
       "crateName": "soroban-forge-escrow",
@@ -34,7 +34,7 @@
       "clientModule": "marketplace",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/marketplace.ts": "5995ae76d04538e348cac683e52dbe413d92a4d66c53e4d7d8b004a4b20e3e90"
+        "src/clients/marketplace.ts": "0aa959ea5c88dd3862d720198efdd40270b73fd7d1864ff66be78b2effeb9409"
       },
       "standalonePackage": "marketplace-royalties-client"
     },
@@ -43,7 +43,7 @@
       "clientModule": "subscription",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/subscription.ts": "6a3f463c6f2c81575a375a5af79d476666edbb4244dcffd44113b64c113d0d25"
+        "src/clients/subscription.ts": "0d087fc8cad4da381bd3a2178aed06fedb0781e7e0034cd17f055e86ce8bb224"
       },
       "standalonePackage": "subscription-payments-client"
     },
@@ -52,7 +52,7 @@
       "clientModule": "dao",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/dao.ts": "4a9a0fced049e0143baf6024f3241b88b129c4a0c2c7169bdeb851416c44253a"
+        "src/clients/dao.ts": "f2f413bd7f8f3aa2113f27b0d58e12c756b6e586696dd62c42186bdec66ae331"
       },
       "standalonePackage": "dao-governance-client"
     }

@@ -264,6 +264,7 @@ The proposal bond is the only token custody in this contract.
 | `get_guardian` | none | Currently configured guardian address, or `None` |
 | `get_voting_power` | none | Own balance plus weight delegated in transitively; `0` for an account that has delegated away or before initialization |
 | `get_active_proposal_count` | none | No errors |
+| `proposals_for_voter` | none | Ids in first-vote order, at most 100 per page; empty for a voter with no votes |
 
 ## Subscription Payments
 
@@ -302,6 +303,10 @@ opt-in.
 | `cancel` | subscriber | `NotFound`; `InvalidInput` (already `Cancelled`) | none; prepaid balance is not refunded here |
 | `cancel_by_provider` | provider | `NotFound`; `InvalidInput` (already `Cancelled`); `TokenTransferFailed` | contract → subscriber, unspent prepaid balance |
 | `touch_ttl` | none (keeper) | `NotFound` (no subscription record) | none; extends the persistent entry TTL only |
+| `create_plan` | provider | `InvalidInput` (non-positive amount or period, or invalid quota); `ArithmeticOverflow` | none |
+| `subscribe_to_plan` | subscriber | `NotFound`; `InvalidState` (plan withdrawn) | none at creation; later pull-mode charges spend the subscriber's token allowance to this contract |
+| `change_to_plan` | subscriber and provider | `NotFound`; `InvalidInput` (inactive subscription or plan, different provider, token or period, identical terms, or usage already recorded); `ArithmeticOverflow` | none; grants prorated credit |
+| `cancel_plan` | provider | `NotFound`; `InvalidInput` (already withdrawn) | none; existing subscriptions keep their terms |
 
 ### Read-only queries
 
@@ -321,6 +326,8 @@ opt-in.
 | `get_subscription_count` | none | No errors |
 | `subscriptions_for_subscriber` | none | `InvalidInput` for zero limit; empty page when out of bounds |
 | `subscriptions_for_provider` | none | `InvalidInput` for zero limit; empty page when out of bounds |
+| `get_plan` | none | `NotFound` for an unknown plan |
+| `plan_count` | none | Returns `0` before any plan exists |
 
 ## Marketplace Royalties
 
@@ -345,6 +352,12 @@ settlement. One payer signature covers every nested token transfer in a batch.
 | `settle_sale` | collection and payer | `NotFound`; `InvalidInput` (non-positive amount); `ArithmeticOverflow`; `TokenTransferFailed` | payer → seller, then payer → each royalty recipient |
 | `settle_sales` | collection and payer (one authorization covers the batch) | `NotFound`; `InvalidInput` (empty or oversized batch, non-positive amount); `ArithmeticOverflow`; `TokenTransferFailed` | payer → every seller, then payer → each royalty recipient; all-or-nothing |
 | `touch_ttl` | none (keeper) | `NotFound` (no royalty config for the collection) | none; extends persistent entry TTLs only |
+| `set_minimum_sale_amount` | collection | `InvalidInput` (negative minimum) | none; `0` clears the minimum |
+| `set_minimum_sale` | collection | `InvalidInput` (negative minimum) | none; alias of `set_minimum_sale_amount` |
+| `add_exempt_seller` | collection | host authorization failure only; returns no `ForgeError` (adding a listed seller again is not `InvalidInput`) | none |
+| `remove_exempt_seller` | collection | host authorization failure only; returns no `ForgeError` (removing an unlisted seller is not `NotFound`) | none |
+| `set_exempt_sellers` | collection | host authorization failure only; returns no `ForgeError` (an empty list is not `InvalidInput`; it clears the set) | none; replaces the whole set |
+| `set_settlement_tokens` | collection | host authorization failure only; returns no `ForgeError` (an empty list is not `InvalidInput`; it clears the allowlist) | none |
 
 ### Read-only queries
 
@@ -364,6 +377,14 @@ settlement. One payer signature covers every nested token transfer in a batch.
 | `quote_sale` | none | `NotFound`; `InvalidInput` (non-positive amount); `ArithmeticOverflow` |
 | `quote_sales` | none | `NotFound`; `InvalidInput` (empty or oversized batch, non-positive amount); `ArithmeticOverflow` — the same errors as `settle_sales`, without moving tokens or writing storage |
 | `preview_settlement` | none | `NotFound`; `InvalidInput` (non-positive amount) |
+| `get_minimum_sale_amount` | none | Returns `0` when no minimum is configured |
+| `get_minimum_sale` | none | Alias of `get_minimum_sale_amount` |
+| `get_exempt_sellers` | none | Returns an empty list when none are exempt |
+| `is_exempt_seller` | none | Returns `false` for an unknown collection |
+| `get_recipient_collections` | none | `InvalidInput` (zero limit); at most 100 per page, order not guaranteed after removals |
+| `get_collections_for_recipient` | none | Alias of `get_recipient_collections` |
+| `get_settlement_tokens` | none | Returns an empty list when any token is allowed |
+| `get_max_royalty_recipients` | none | Constant cap on recipients per split (`5`) |
 
 ## Token transfer authority summary
 
